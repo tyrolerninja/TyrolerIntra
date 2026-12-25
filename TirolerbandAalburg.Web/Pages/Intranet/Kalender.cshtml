@@ -1,0 +1,140 @@
+@page
+@model TirolerbandAalburg.Web.Pages.Intranet.KalenderModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Kalender";
+    var da = new CultureInfo("da-DK");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+    <h1 class="h3 mb-0 text-green">
+        <i class="bi bi-calendar3 me-2"></i>Kalender
+    </h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a href="/intranet/admin/gigs/create" class="btn btn-tba-green btn-sm">
+            <i class="bi bi-plus-circle me-1"></i>Opret arrangement
+        </a>
+    }
+</div>
+
+<!-- Legend -->
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <span class="badge badge-request">Anmodning</span>
+    <span class="badge badge-contract-sent">Kontrakt sendt</span>
+    <span class="badge badge-confirmed">Bekræftet</span>
+    <span class="badge badge-cancelled">Aflyst</span>
+</div>
+
+<!-- Future gigs -->
+<div class="card mb-4">
+    <div class="card-header fw-bold">Kommende arrangementer (@Model.FutureGigs.Count)</div>
+    @if (!Model.FutureGigs.Any())
+    {
+        <div class="card-body text-muted">Ingen kommende arrangementer.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Dato</th>
+                        <th>Mødetid</th>
+                        <th>Load-in</th>
+                        <th>Lydprøve</th>
+                        <th>Spilletid</th>
+                        <th>Spillested</th>
+                        <th>Transport</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var gig in Model.FutureGigs)
+                    {
+                        <tr class="@(gig.Status == GigStatus.Cancelled ? "gig-row-cancelled" : "")"
+                            style="cursor:pointer;"
+                            onclick="location.href='/intranet/gig/@gig.Id'">
+                            <td class="fw-semibold">@gig.Date.ToString("d. MMM yyyy", da)</td>
+                            <td>@(gig.MeetingTime.HasValue ? "kl. " + gig.MeetingTime.Value.ToString("HH:mm") : "–")</td>
+                            <td>@(gig.LoadInTime.HasValue ? "kl. " + gig.LoadInTime.Value.ToString("HH:mm") : "–")</td>
+                            <td>@(gig.SoundCheckTime.HasValue ? "kl. " + gig.SoundCheckTime.Value.ToString("HH:mm") : "–")</td>
+                            <td>kl. @gig.StartTime.ToString("HH:mm")</td>
+                            <td>@gig.VenueName</td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(gig.Transport) || gig.GigDrivers.Any() || gig.CleanerId.HasValue)
+                                {
+                                    <div class="d-flex flex-wrap gap-1 small">
+                                        @if (!string.IsNullOrWhiteSpace(gig.Transport))
+                                        {
+                                            <span class="badge bg-secondary" style="font-size:0.75rem;">@gig.Transport</span>
+                                        }
+                                        @if (gig.GigDrivers.Any())
+                                        {
+                                            <span class="badge bg-info text-dark" style="font-size:0.75rem;" title="Kører">
+                                                @Html.Raw(string.Join(", ", gig.GigDrivers.OrderBy(gd => gd.User.Name).Select(gd => $"<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' style='margin-right:4px' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='3' fill='currentColor' stroke='none'/><line x1='12' y1='9' x2='12' y2='2'/><line x1='9.5' y1='14' x2='5' y2='18'/><line x1='14.5' y1='14' x2='19' y2='18'/></svg>{gd.User.Name}")))
+                                            </span>
+                                        }
+                                        @if (gig.CleanerId.HasValue && gig.Cleaner != null)
+                                        {
+                                            <span class="badge bg-warning text-dark" style="font-size:0.75rem;" title="Rengøring">
+                                                <i class="bi bi-bucket me-1"></i>@gig.Cleaner.Name
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">–</span>
+                                }
+                            </td>
+                            <td><span class="badge @gig.Status.ToBadgeClass()">@gig.Status.ToDisplayString()</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Past gigs (collapsible) -->
+@if (Model.PastGigs.Any())
+{
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span class="fw-bold text-muted">Tidligere arrangementer (@Model.PastGigs.Count)</span>
+            <button class="btn btn-sm btn-outline-secondary"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#pastGigs"
+                    aria-expanded="false">
+                Vis <i class="bi bi-chevron-down ms-1"></i>
+            </button>
+        </div>
+        <div class="collapse" id="pastGigs">
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 text-muted align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Dato</th>
+                            <th>Spillested</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var gig in Model.PastGigs)
+                        {
+                            <tr style="cursor:pointer;" onclick="location.href='/intranet/gig/@gig.Id'">
+                                <td>@gig.Date.ToString("d. MMM yyyy", da)</td>
+                                <td>@gig.VenueName</td>
+                                <td class="small">@gig.EventType.ToDisplayString()</td>
+                                <td><span class="badge @gig.Status.ToBadgeClass()">@gig.Status.ToDisplayString()</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,242 @@
+@page
+@model TirolerbandAalburg.Web.Pages.Intranet.Admin.MedlemmerModel
+@using TirolerbandAalburg.Data.Enums
+@{
+    ViewData["Title"] = "Medlemmer";
+    ViewData["ActivePage"] = "AdminMedlemmer";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4 mt-3">
+    <h1 class="h3 mb-0 text-green">
+        <i class="bi bi-people me-2"></i>Medlemmer
+    </h1>
+    <button class="btn btn-tba-green btn-sm" data-bs-toggle="modal" data-bs-target="#createModal">
+        <i class="bi bi-plus-circle me-1"></i>Opret medlem
+    </button>
+</div>
+
+<!-- User table -->
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Navn</th>
+                    <th>E-mail</th>
+                    <th>Instrument</th>
+                    <th>Rolle</th>
+                    <th>Status</th>
+                    <th>Handlinger</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr class="@(!user.IsActive ? "text-muted" : "")">
+                        <td class="fw-semibold">@user.Name</td>
+                        <td>@user.Email</td>
+                        <td>@(user.Instrument ?? "–")</td>
+                        <td>
+                            <span class="badge @(user.Role == UserRole.Admin ? "bg-dark" : "bg-secondary")">
+                                @(user.Role == UserRole.Admin ? "Administrator" : "Medlem")
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge @(user.IsActive ? "badge-confirmed" : "bg-secondary")">
+                                @(user.IsActive ? "Aktiv" : "Inaktiv")
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <!-- Edit -->
+                                <button class="btn btn-sm btn-outline-primary"
+                                        data-bs-toggle="modal" data-bs-target="#editModal"
+                                        data-id="@user.Id"
+                                        data-name="@user.Name"
+                                        data-email="@user.Email"
+                                        data-instrument="@user.Instrument"
+                                        data-role="@((int)user.Role)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+
+                                <!-- Reset password -->
+                                <button class="btn btn-sm btn-outline-warning"
+                                        data-bs-toggle="modal" data-bs-target="#resetPwdModal"
+                                        data-id="@user.Id" data-name="@user.Name">
+                                    <i class="bi bi-key"></i>
+                                </button>
+
+                                <!-- Toggle active -->
+                                <form method="post" asp-page-handler="ToggleActive" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@user.Id" />
+                                    <button type="submit"
+                                            class="btn btn-sm @(user.IsActive ? "btn-outline-danger" : "btn-outline-success")"
+                                            title="@(user.IsActive ? "Deaktiver" : "Genaktiver")">
+                                        <i class="bi @(user.IsActive ? "bi-person-x" : "bi-person-check")"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ── CREATE MODAL ─────────────────────────────── -->
+<div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Opret medlem</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Create">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Navn <span class="text-danger">*</span></label>
+                        <input asp-for="CreateInput.Name" class="form-control" />
+                        <span asp-validation-for="CreateInput.Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-mail <span class="text-danger">*</span></label>
+                        <input asp-for="CreateInput.Email" type="email" class="form-control" />
+                        <span asp-validation-for="CreateInput.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Instrument</label>
+                        <input asp-for="CreateInput.Instrument" class="form-control" placeholder="f.eks. Tuba" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rolle</label>
+                        <select asp-for="CreateInput.Role" class="form-select">
+                            <option value="@UserRole.Member">Medlem</option>
+                            <option value="@UserRole.Admin">Administrator</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Midlertidig adgangskode <span class="text-danger">*</span></label>
+                        <input asp-for="CreateInput.Password" type="password" class="form-control" />
+                        <div class="form-text">Mindst 8 tegn. Meddel adgangskoden til medlemmet.</div>
+                        <span asp-validation-for="CreateInput.Password" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuller</button>
+                    <button type="submit" class="btn btn-tba-green">Opret</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── EDIT MODAL ───────────────────────────────── -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Rediger medlem</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="Edit">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="EditInput.Id" id="editUserId" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Navn <span class="text-danger">*</span></label>
+                        <input asp-for="EditInput.Name" class="form-control" id="editName" />
+                        <span asp-validation-for="EditInput.Name" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">E-mail <span class="text-danger">*</span></label>
+                        <input asp-for="EditInput.Email" type="email" class="form-control" id="editEmail" />
+                        <span asp-validation-for="EditInput.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Instrument</label>
+                        <input asp-for="EditInput.Instrument" class="form-control" id="editInstrument" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rolle</label>
+                        <select asp-for="EditInput.Role" class="form-select" id="editRole">
+                            <option value="@UserRole.Member">Medlem</option>
+                            <option value="@UserRole.Admin">Administrator</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuller</button>
+                    <button type="submit" class="btn btn-tba-green">Gem</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ── RESET PASSWORD MODAL ─────────────────────── -->
+<div class="modal fade" id="resetPwdModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nulstil adgangskode</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" asp-page-handler="ResetPassword">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="resetPwdUserId" />
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">
+                        Sæt en midlertidig adgangskode for <strong id="resetPwdName"></strong>.
+                        Meddel adgangskoden til medlemmet efterfølgende.
+                    </p>
+                    <div class="mb-3">
+                        <label class="form-label">Ny adgangskode <span class="text-danger">*</span></label>
+                        <input type="password" name="newPassword" class="form-control"
+                               placeholder="Mindst 8 tegn" minlength="8" required />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuller</button>
+                    <button type="submit" class="btn btn-warning">Gem adgangskode</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Populate edit modal from button data attributes
+document.getElementById('editModal').addEventListener('show.bs.modal', function (e) {
+    if (!e.relatedTarget) return;
+    var btn = e.relatedTarget;
+    document.getElementById('editUserId').value    = btn.dataset.id;
+    document.getElementById('editName').value      = btn.dataset.name;
+    document.getElementById('editEmail').value     = btn.dataset.email;
+    document.getElementById('editInstrument').value = btn.dataset.instrument || '';
+    document.getElementById('editRole').value      = btn.dataset.role;
+});
+document.getElementById('resetPwdModal').addEventListener('show.bs.modal', function (e) {
+    var btn = e.relatedTarget;
+    document.getElementById('resetPwdUserId').value = btn.dataset.id;
+    document.getElementById('resetPwdName').textContent = btn.dataset.name;
+});
+@if (ViewData["OpenModal"] is string modalId)
+{
+    if (modalId == "editModal")
+    {
+    <text>
+        document.getElementById('editUserId').value = '@Model.EditInput.Id';
+        document.getElementById('editName').value = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.EditInput.Name));
+        document.getElementById('editEmail').value = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.EditInput.Email));
+        document.getElementById('editInstrument').value = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.EditInput.Instrument ?? ""));
+        document.getElementById('editRole').value = '@Model.EditInput.Role';
+    </text>
+    }
+    <text>new bootstrap.Modal(document.getElementById('@modalId')).show();</text>
+}
+</script>
+}

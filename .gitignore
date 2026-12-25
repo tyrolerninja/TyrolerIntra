@@ -1,0 +1,18 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.tmp
+
+## Secrets
+TirolerbandAalburg.Web/appsettings.Development.json
+TirolerbandAalburg.Web/appsettings.Production.json
+
+## IDE
+.vs/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,386 @@
+/* ============================================================
+   Tirolerband Aalburg – Public Site Stylesheet
+   Modernized Tyrolean aesthetic: forest green + warm red
+   ============================================================ */
+
+:root {
+    --tba-green:       #2D6A4F;
+    --tba-green-dark:  #1B4332;
+    --tba-green-light: #52B788;
+    --tba-red:         #C0392B;
+    --tba-red-dark:    #96281B;
+    --tba-cream:       #F8F5F0;
+    --tba-text:        #1a1a1a;
+    --tba-muted:       #6c757d;
+    --tba-border:      #dee2e6;
+    --tba-hero-overlay: rgba(27, 67, 50, 0.62);
+
+    --font-serif: 'Georgia', 'Times New Roman', serif;
+    --font-sans:  -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* ── Base ───────────────────────────────────────────────── */
+html { scroll-behavior: smooth; }
+
+body {
+    font-family: var(--font-sans);
+    color: var(--tba-text);
+    background: #fff;
+}
+
+/* ── Navbar ─────────────────────────────────────────────── */
+.navbar-public {
+    background: rgba(27, 67, 50, 0.97);
+    backdrop-filter: blur(4px);
+    padding: 1rem 0;
+    transition: background 0.3s ease;
+}
+
+.navbar-public .navbar-brand {
+    font-family: var(--font-serif);
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #fff !important;
+    letter-spacing: 0.02em;
+}
+
+.navbar-public .nav-link {
+    color: rgba(255,255,255,0.85) !important;
+    font-size: 0.95rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem !important;
+    transition: color 0.2s;
+}
+
+.navbar-public .nav-link:hover {
+    color: var(--tba-green-light) !important;
+}
+
+.navbar-toggler {
+    border-color: rgba(255,255,255,0.4);
+}
+
+.navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255%2c255%2c255%2c0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ── Hero ───────────────────────────────────────────────── */
+.hero-section {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url('/img/hero-bg.jpg');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+@media (max-width: 768px) {
+    .hero-section { background-attachment: scroll; }
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--tba-hero-overlay);
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    color: #fff;
+    padding: 2rem 1rem;
+}
+
+.hero-subtitle {
+    font-family: var(--font-serif);
+    font-size: clamp(0.9rem, 2vw, 1.1rem);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--tba-green-light);
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: bold;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+.hero-tagline {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: rgba(255,255,255,0.85);
+    margin-bottom: 2.5rem;
+}
+
+.btn-hero {
+    background: var(--tba-red);
+    color: #fff;
+    border: none;
+    padding: 0.85rem 2.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: 2px;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.btn-hero:hover {
+    background: var(--tba-red-dark);
+    color: #fff;
+    transform: translateY(-2px);
+}
+
+/* ── Section shared ─────────────────────────────────────── */
+.section-pad { padding: 5rem 0; }
+.section-alt  { background: var(--tba-cream); }
+
+.section-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--tba-green);
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.section-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: bold;
+    color: var(--tba-green-dark);
+    line-height: 1.2;
+}
+
+.section-divider {
+    width: 48px;
+    height: 3px;
+    background: var(--tba-red);
+    margin: 1.25rem 0 2rem;
+}
+
+/* ── Gig cards ──────────────────────────────────────────── */
+.gig-featured-card {
+    background: #fff;
+    border: 1px solid var(--tba-border);
+    border-radius: 4px;
+    padding: 2rem;
+    height: 100%;
+    transition: box-shadow 0.2s, transform 0.2s;
+    border-left: 4px solid var(--tba-green);
+}
+
+.gig-featured-card:hover {
+    box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+}
+
+.gig-date-badge {
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--tba-green-dark);
+    margin-bottom: 0.4rem;
+}
+
+.gig-venue {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--tba-text);
+    margin-bottom: 0.3rem;
+}
+
+.gig-type-badge {
+    display: inline-block;
+    background: var(--tba-green);
+    color: #fff;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.25em 0.7em;
+    border-radius: 2px;
+    margin-bottom: 0.75rem;
+}
+
+.gig-description {
+    color: var(--tba-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+/* Compact future gigs list */
+.gig-list-item {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--tba-border);
+}
+
+.gig-list-item:last-child { border-bottom: none; }
+
+.gig-list-date {
+    font-weight: 600;
+    color: var(--tba-green-dark);
+    white-space: nowrap;
+    min-width: 120px;
+    font-size: 0.9rem;
+}
+
+.gig-list-venue {
+    flex: 1;
+    font-size: 0.95rem;
+}
+
+.gig-list-type {
+    color: var(--tba-muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+/* ── Om bandet ──────────────────────────────────────────── */
+.about-photo {
+    width: 100%;
+    border-radius: 4px;
+    object-fit: cover;
+    max-height: 420px;
+}
+
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--tba-green);
+    color: #fff;
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+    transition: background 0.2s, transform 0.15s;
+    text-decoration: none;
+}
+
+.social-links a:hover {
+    background: var(--tba-green-dark);
+    transform: translateY(-2px);
+}
+
+/* ── Musikere ───────────────────────────────────────────── */
+.musician-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    background: #fff;
+    border: 1px solid var(--tba-border);
+    border-radius: 4px;
+    transition: box-shadow 0.2s;
+}
+
+.musician-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+}
+
+.musician-avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--tba-green);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+.musician-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.2rem;
+}
+
+.musician-instrument {
+    color: var(--tba-muted);
+    font-size: 0.9rem;
+}
+
+/* ── Booking form ───────────────────────────────────────── */
+.booking-section {
+    background: var(--tba-green-dark);
+    color: #fff;
+}
+
+.booking-section .section-title { color: #fff; }
+.booking-section .section-eyebrow { color: var(--tba-green-light); }
+.booking-section .section-divider { background: var(--tba-red); }
+
+.booking-section .form-control,
+.booking-section .form-select {
+    background: rgba(255,255,255,0.1);
+    border-color: rgba(255,255,255,0.25);
+    color: #fff;
+}
+
+.booking-section .form-control::placeholder { color: rgba(255,255,255,0.5); }
+.booking-section .form-control:focus,
+.booking-section .form-select:focus {
+    background: rgba(255,255,255,0.15);
+    border-color: var(--tba-green-light);
+    box-shadow: 0 0 0 0.2rem rgba(82,183,136,0.25);
+    color: #fff;
+}
+
+.booking-section .form-label { color: rgba(255,255,255,0.85); font-size: 0.9rem; }
+.booking-section .form-select option { color: var(--tba-text); background: #fff; }
+
+.btn-booking {
+    background: var(--tba-red);
+    color: #fff;
+    border: none;
+    padding: 0.85rem 2.5rem;
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+    border-radius: 2px;
+    transition: background 0.2s;
+}
+
+.btn-booking:hover { background: var(--tba-red-dark); color: #fff; }
+
+/* ── Footer ─────────────────────────────────────────────── */
+.site-footer {
+    background: var(--tba-green-dark);
+    color: rgba(255,255,255,0.7);
+    padding: 2rem 0;
+    font-size: 0.875rem;
+}
+
+.site-footer a {
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+}
+
+.site-footer a:hover { color: #fff; }
+
+/* ── Alert / messages ───────────────────────────────────── */
+.alert-success-tba {
+    background: #d1fae5;
+    border-color: var(--tba-green);
+    color: var(--tba-green-dark);
+}
+
+/* ── Utilities ──────────────────────────────────────────── */
+.text-green    { color: var(--tba-green) !important; }
+.text-red      { color: var(--tba-red) !important; }
+.bg-green      { background-color: var(--tba-green) !important; }
+.bg-green-dark { background-color: var(--tba-green-dark) !important; }

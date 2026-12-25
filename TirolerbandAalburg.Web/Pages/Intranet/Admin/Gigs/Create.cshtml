@@ -1,0 +1,31 @@
+@page
+@model TirolerbandAalburg.Web.Pages.Intranet.Admin.Gigs.CreateModel
+@using TirolerbandAalburg.Web.Pages.Intranet.Admin.Gigs
+@{
+    ViewData["Title"] = "Opret arrangement";
+    ViewData["ActivePage"] = "AdminGigs";
+}
+
+<nav aria-label="breadcrumb" class="mt-3 mb-1">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/intranet/">Dashboard</a></li>
+        <li class="breadcrumb-item active">Opret arrangement</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-4 text-green">
+    <i class="bi bi-plus-circle me-2"></i>Opret arrangement
+</h1>
+
+<form method="post">
+    @Html.AntiForgeryToken()
+
+    @await Html.PartialAsync("_GigForm", Model.Input)
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-tba-green">
+            <i class="bi bi-check-lg me-1"></i>Opret arrangement
+        </button>
+        <a href="/intranet/kalender" class="btn btn-outline-secondary">Annuller</a>
+    </div>
+</form>

@@ -1,0 +1,300 @@
+@page
+@model IndexModel
+@using System.Globalization
+@using TirolerbandAalburg.Data.Enums
+@using TirolerbandAalburg.Web.Helpers
+@{
+    ViewData["Title"] = "Forside";
+    Layout = "_Layout";
+    var da = new CultureInfo("da-DK");
+}
+
+@section Styles {
+    <style>
+        body { padding-top: 0; }
+    </style>
+}
+
+<!-- ════════════════════════════════════════════════════════════
+     NAVBAR
+════════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-public fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="/">Tirolerband Aalburg</a>
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Skift navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link" href="#koncerter">Koncerter</a></li>
+                <li class="nav-item"><a class="nav-link" href="#musikere">Musikere</a></li>
+                <li class="nav-item"><a class="nav-link" href="#om-bandet">Om bandet</a></li>
+                <li class="nav-item"><a class="nav-link" href="#booking">Booking</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════════════════ -->
+<section id="hero" class="hero-section">
+    <div class="hero-overlay"></div>
+    <div class="hero-content container">
+        <p class="hero-subtitle">Siden 1985 · Aalborg</p>
+        <h1 class="hero-title">Tirolerband<br>Aalburg</h1>
+        <p class="hero-tagline">Danmarks bedste tyrolerorkester</p>
+        <a href="#koncerter" class="btn-hero">Se kommende koncerter</a>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     KOMMENDE KONCERTER
+════════════════════════════════════════════════════════════ -->
+<section id="koncerter" class="section-pad">
+    <div class="container">
+        <p class="section-eyebrow">Tourplan</p>
+        <h2 class="section-title">Kommende<br>koncerter</h2>
+        <div class="section-divider"></div>
+
+        @if (!Model.FeaturedGigs.Any() && !Model.RemainingGigs.Any())
+        {
+            <div class="text-center py-4">
+                <p class="lead text-muted">Ingen kommende koncerter. Kontakt os for booking!</p>
+                <a href="#booking" class="btn btn-outline-secondary">Book bandet</a>
+            </div>
+        }
+        else
+        {
+            <!-- Featured: next 2 gigs -->
+            @if (Model.FeaturedGigs.Any())
+            {
+                <div class="row g-4 mb-4">
+                    @foreach (var gig in Model.FeaturedGigs)
+                    {
+                        <div class="col-md-6">
+                            <div class="gig-featured-card">
+                                <div class="gig-date-badge">
+                                    @gig.Date.ToString("dddd 'd.' d. MMMM yyyy", da) kl. @gig.StartTime.ToString("HH:mm")
+                                </div>
+                                <div class="gig-venue">@gig.VenueName</div>
+                                <span class="gig-type-badge">@gig.EventType.ToDisplayString()</span>
+                                @if (!string.IsNullOrWhiteSpace(gig.PublicDescription))
+                                {
+                                    <p class="gig-description mb-0">@gig.PublicDescription</p>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            <!-- Remaining gigs (collapsible) -->
+            @if (Model.RemainingGigs.Any())
+            {
+                <div>
+                    <button class="btn btn-outline-secondary btn-sm mb-3"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#remainingGigs"
+                            aria-expanded="false">
+                        Se alle @(Model.FeaturedGigs.Count + Model.RemainingGigs.Count) koncerter
+                        <i class="bi bi-chevron-down ms-1"></i>
+                    </button>
+                    <div class="collapse" id="remainingGigs">
+                        @foreach (var gig in Model.RemainingGigs)
+                        {
+                            <div class="gig-list-item">
+                                <span class="gig-list-date">@gig.Date.ToString("d. MMM yyyy", da)</span>
+                                <span class="gig-list-venue">@gig.VenueName</span>
+                                <span class="gig-list-type">@gig.EventType.ToDisplayString()</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     OM BANDET
+════════════════════════════════════════════════════════════ -->
+<section id="om-bandet" class="section-pad section-alt">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="section-eyebrow">Om os</p>
+                <h2 class="section-title">Alle er<br>tyrolere!</h2>
+                <div class="section-divider"></div>
+                <!-- TODO: Replace with real band description -->
+                <p class="lead mb-3">
+                    Tirolerband Aalburg er et af Danmarks mest farverige og festlige orkestre.
+                    Med vores signaturmix af traditionelle tyrolerviser og moderne festhits sætter vi gang i enhver fest.
+                </p>
+                <p class="mb-3">
+                    Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore
+                    magna aliqua. Vi har spillet til hundredvis af arrangementer siden starten og glæder os altid til at bringe
+                    den gode stemning frem i publikum.
+                </p>
+                <p class="mb-4">
+                    Uanset om det er festival, firmafest eller privat selskab – Tirolerband Aalburg leverer en uforglemmelig oplevelse.
+                    Slip din indre tyroler løs!
+                </p>
+                <div class="social-links">
+                    <a href="https://www.facebook.com/tirolerband" target="_blank" rel="noopener" title="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    <a href="https://instagram.com/tyrolerhat" target="_blank" rel="noopener" title="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <!-- TODO: Replace with real band photo -->
+                <img src="/img/band-photo.jpg"
+                     alt="Tirolerband Aalburg"
+                     class="about-photo img-fluid"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+                <div class="about-photo-placeholder d-none"
+                     style="height:380px;background:var(--tba-green);border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.1rem;opacity:0.6;">
+                    Bandfoto kommer snart
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     MUSIKERE
+════════════════════════════════════════════════════════════ -->
+<section id="musikere" class="section-pad">
+    <div class="container">
+        <p class="section-eyebrow text-center">Besætningen</p>
+        <h2 class="section-title text-center">Musikerne</h2>
+        <div class="section-divider mx-auto"></div>
+
+        @if (Model.Musicians.Any())
+        {
+            <div class="row row-cols-2 row-cols-sm-3 row-cols-md-4 g-3">
+                @foreach (var m in Model.Musicians)
+                {
+                    <div class="col">
+                        <div class="musician-card">
+                            <div class="musician-avatar">
+                                @m.Name[0].ToString().ToUpper()
+                            </div>
+                            <div class="musician-name">@m.Name</div>
+                            @if (!string.IsNullOrWhiteSpace(m.Instrument))
+                            {
+                                <div class="musician-instrument">@m.Instrument</div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     BOOKING
+════════════════════════════════════════════════════════════ -->
+<section id="booking" class="section-pad booking-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-5 mb-5 mb-lg-0">
+                <p class="section-eyebrow">Kontakt</p>
+                <h2 class="section-title">Book<br>bandet</h2>
+                <div class="section-divider"></div>
+                <p class="mb-0" style="color:rgba(255,255,255,0.8);">
+                    Ønsker du at booke Tirolerband Aalburg til dit arrangement?
+                    Udfyld formularen, så vender vi tilbage hurtigst muligt.
+                </p>
+            </div>
+            <div class="col-lg-7">
+                <div id="booking-success" class="alert alert-success @(Model.BookingSuccess ? "" : "d-none")">
+                    <strong>Tak!</strong> Din henvendelse er sendt. Vi vender tilbage hurtigst muligt.
+                </div>
+                <div id="booking-error" class="alert alert-danger @(Model.BookingError ? "" : "d-none")">
+                    Der opstod en fejl. Prøv igen eller kontakt os direkte.
+                </div>
+
+                <form id="booking-form" method="post" asp-page-handler="Booking" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <!-- Honeypot — hidden from real users, filled by bots -->
+                    <div style="position:absolute;left:-9999px;opacity:0;pointer-events:none;" aria-hidden="true">
+                        <label for="website">Lad dette felt være tomt</label>
+                        <input type="text" id="website" name="BookingForm.Website" tabindex="-1" autocomplete="off" />
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label" asp-for="BookingForm.Name">Navn *</label>
+                            <input asp-for="BookingForm.Name" class="form-control" placeholder="Dit navn" />
+                            <span asp-validation-for="BookingForm.Name" class="text-warning small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" asp-for="BookingForm.Email">E-mail *</label>
+                            <input asp-for="BookingForm.Email" type="email" class="form-control" placeholder="din@email.dk" />
+                            <span asp-validation-for="BookingForm.Email" class="text-warning small"></span>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" asp-for="BookingForm.Phone">Telefon</label>
+                            <input asp-for="BookingForm.Phone" type="tel" class="form-control" placeholder="Valgfri" />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" asp-for="BookingForm.DateOrPeriod">Dato / periode *</label>
+                            <input asp-for="BookingForm.DateOrPeriod" class="form-control" placeholder="f.eks. 15. august 2026" />
+                            <span asp-validation-for="BookingForm.DateOrPeriod" class="text-warning small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="BookingForm.EventType">Arrangementstype *</label>
+                            <select asp-for="BookingForm.EventType" class="form-select">
+                                <option value="">Vælg type...</option>
+                                @foreach (var et in EnumExtensions.GetActiveEventTypes())
+                                {
+                                    <option value="@et.ToDisplayString()">@et.ToDisplayString()</option>
+                                }
+                                <option value="Ved ikke">Ved ikke</option>
+                            </select>
+                            <span asp-validation-for="BookingForm.EventType" class="text-warning small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" asp-for="BookingForm.Message">Besked *</label>
+                            <textarea asp-for="BookingForm.Message" class="form-control" rows="4"
+                                      placeholder="Fortæl os om dit arrangement..."></textarea>
+                            <span asp-validation-for="BookingForm.Message" class="text-warning small"></span>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn-booking">Send besked</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════════════════════ -->
+<footer class="site-footer">
+    <div class="container">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span>&copy; @DateTime.Now.Year Tirolerband Aalburg</span>
+            <div class="d-flex gap-3">
+                <a href="https://www.facebook.com/tirolerband" target="_blank" rel="noopener">
+                    <i class="bi bi-facebook"></i>
+                </a>
+                <a href="https://instagram.com/tyrolerhat" target="_blank" rel="noopener">
+                    <i class="bi bi-instagram"></i>
+                </a>
+                <a href="/gdpr">GDPR</a>
+            </div>
+        </div>
+    </div>
+</footer>

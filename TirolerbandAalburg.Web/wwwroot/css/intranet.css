@@ -1,0 +1,333 @@
+/* ============================================================
+   Tirolerband Aalburg – Intranet Stylesheet
+   Same brand colors, utilitarian Bootstrap layout
+   ============================================================ */
+
+:root {
+    --tba-green:       #2D6A4F;
+    --tba-green-dark:  #1B4332;
+    --tba-green-light: #52B788;
+    --tba-red:         #C0392B;
+    --tba-cream:       #F8F5F0;
+}
+
+/* ── Navbar ─────────────────────────────────────────────── */
+.navbar-intranet {
+    background: var(--tba-green-dark);
+    padding: 0.6rem 0;
+}
+
+.navbar-intranet .navbar-brand {
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+}
+
+.navbar-intranet .navbar-brand small {
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.7;
+    display: block;
+    line-height: 1;
+}
+
+.navbar-intranet .nav-link {
+    color: rgba(255,255,255,0.8) !important;
+    font-size: 0.9rem;
+    padding: 0.5rem 0.9rem !important;
+    transition: color 0.2s;
+}
+
+.navbar-intranet .nav-link:hover,
+.navbar-intranet .nav-link.active {
+    color: var(--tba-green-light) !important;
+}
+
+/* Hover dropdown for desktop */
+@media (min-width: 992px) {
+    .navbar-intranet .dropdown:hover > .dropdown-menu {
+        display: block;
+        margin-top: 0;
+    }
+    .navbar-intranet .dropdown-toggle::after {
+        display: none;
+    }
+}
+
+.navbar-intranet .navbar-toggler {
+    border-color: rgba(255,255,255,0.3);
+}
+
+.navbar-intranet .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255%2c255%2c255%2c0.8%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+/* ── Page wrapper ───────────────────────────────────────── */
+.intranet-body { background: #f4f6f9; min-height: 100vh; }
+.intranet-content { padding: 2rem 0 4rem; }
+
+/* ── Cards ──────────────────────────────────────────────── */
+.gig-card {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+}
+
+.gig-card-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid #dee2e6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.gig-card-body { padding: 1.5rem; }
+
+.gig-card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--tba-green-dark);
+    margin: 0;
+}
+
+/* ── RSVP summary bar ───────────────────────────────────── */
+.rsvp-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.rsvp-summary-item {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-weight: 600;
+}
+
+/* ── RSVP buttons ───────────────────────────────────────── */
+.btn-rsvp-accept  { background: var(--tba-green); color: #fff; border: none; }
+.btn-rsvp-accept:hover  { background: var(--tba-green-dark); color: #fff; }
+.btn-rsvp-decline { background: var(--tba-red); color: #fff; border: none; }
+.btn-rsvp-decline:hover { background: #96281B; color: #fff; }
+.btn-rsvp-maybe   { background: #6c757d; color: #fff; border: none; }
+.btn-rsvp-maybe:hover   { background: #5a6268; color: #fff; }
+
+.btn-rsvp-accept.active,
+.btn-rsvp-decline.active,
+.btn-rsvp-maybe.active { opacity: 1; box-shadow: 0 0 0 3px rgba(0,0,0,0.15) inset; }
+
+/* ── Status badges ──────────────────────────────────────── */
+.badge-request       { background: #ffc107; color: #000; }
+.badge-contract-sent { background: #0d6efd; color: #fff; }
+.badge-confirmed     { background: var(--tba-green); color: #fff; }
+.badge-cancelled     { background: #6c757d; color: #fff; }
+
+/* Calendar row strikethrough for cancelled */
+.gig-row-cancelled td { text-decoration: line-through; opacity: 0.6; }
+
+/* ── Detail info grid ───────────────────────────────────── */
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.detail-item label {
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6c757d;
+    display: block;
+    margin-bottom: 0.15rem;
+}
+
+.detail-item span {
+    font-size: 0.97rem;
+    font-weight: 500;
+    color: #1a1a1a;
+}
+
+/* ── Member list ────────────────────────────────────────── */
+.member-rsvp-row {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.member-rsvp-row:last-child { border-bottom: none; }
+
+.member-name { flex: 1; font-weight: 500; }
+.member-instrument { color: #6c757d; font-size: 0.85rem; }
+
+/* ── Forms ──────────────────────────────────────────────── */
+.form-section {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-section-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--tba-green-dark);
+    border-bottom: 2px solid var(--tba-green);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1.25rem;
+}
+
+/* ── Payment (admin-only) ───────────────────────────────── */
+.payment-admin-only {
+    font-size: 0.875rem;
+}
+
+/* ── RSVP grid (4 per row) ──────────────────────────────── */
+.rsvp-grid-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.5rem;
+    border-radius: 4px;
+    background: #f8f9fa;
+    font-size: 0.8rem;
+}
+.rsvp-grid-item .bi {
+    font-size: 0.9rem;
+}
+.rsvp-grid-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Login page ─────────────────────────────────────────── */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--tba-green-dark);
+}
+
+.login-card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 2.5rem;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+}
+
+.login-logo {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.login-logo h1 {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--tba-green-dark);
+    margin: 0;
+}
+
+.login-logo small {
+    font-size: 0.75rem;
+    color: #6c757d;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.btn-login {
+    background: var(--tba-green);
+    border-color: var(--tba-green);
+    color: #fff;
+    width: 100%;
+    padding: 0.75rem;
+    font-size: 1rem;
+}
+
+.btn-login:hover { background: var(--tba-green-dark); border-color: var(--tba-green-dark); color: #fff; }
+
+/* ── Gig of the day ─────────────────────────────────────── */
+.gig-today-card {
+    background: linear-gradient(135deg, var(--tba-green-dark) 0%, var(--tba-green) 100%);
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(27, 67, 50, 0.25);
+    margin-bottom: 2rem;
+    overflow: hidden;
+}
+
+.gig-today-card .gig-card-header {
+    background: transparent;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+    padding: 1.5rem 1.5rem 1rem;
+}
+
+.gig-today-card .gig-card-title {
+    color: #fff;
+    font-size: 1.5rem;
+}
+
+.gig-today-card .gig-card-header .text-muted {
+    color: rgba(255,255,255,0.7) !important;
+}
+
+.gig-today-address {
+    color: #fff;
+    font-size: 0.95rem;
+}
+
+.gig-today-card .gig-card-body {
+    background: rgba(255,255,255,0.05);
+    padding: 1.5rem;
+}
+
+.gig-today-card .detail-item label {
+    color: rgba(255,255,255,0.6);
+}
+
+.gig-today-card .detail-item span {
+    color: #fff;
+}
+
+.gig-today-card .alert-warning {
+    background: rgba(255, 193, 7, 0.15);
+    border-color: rgba(255, 193, 7, 0.4);
+    color: #ffc107;
+}
+
+.gig-today-card .alert-warning strong {
+    color: #ffc107;
+}
+
+.gig-today-badge {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+}
+
+/* ── Utilities ──────────────────────────────────────────── */
+.text-green    { color: var(--tba-green) !important; }
+.text-red      { color: var(--tba-red) !important; }
+.btn-tba-green { background: var(--tba-green); color: #fff; border: none; }
+.btn-tba-green:hover { background: var(--tba-green-dark); color: #fff; }
+.btn-tba-red   { background: var(--tba-red); color: #fff; border: none; }
+.btn-tba-red:hover { background: #96281B; color: #fff; }

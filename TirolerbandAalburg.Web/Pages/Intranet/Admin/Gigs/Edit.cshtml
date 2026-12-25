@@ -1,0 +1,95 @@
+@page "/intranet/admin/gigs/{id:int}/edit"
+@model TirolerbandAalburg.Web.Pages.Intranet.Admin.Gigs.EditModel
+@using TirolerbandAalburg.Web.Pages.Intranet.Admin.Gigs
+@{
+    ViewData["Title"] = "Rediger arrangement";
+    ViewData["ActivePage"] = "AdminGigs";
+}
+
+<nav aria-label="breadcrumb" class="mt-3 mb-1">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/intranet/">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/intranet/kalender">Kalender</a></li>
+        <li class="breadcrumb-item"><a href="/intranet/gig/@Model.GigId">Detaljer</a></li>
+        <li class="breadcrumb-item active">Rediger</li>
+    </ol>
+</nav>
+
+<h1 class="h3 mb-4 text-green d-flex align-items-center justify-content-between">
+    <span><i class="bi bi-pencil me-2"></i>Rediger arrangement</span>
+    <button type="submit" form="gig-edit-form" class="btn btn-tba-green">
+        <i class="bi bi-check-lg me-1"></i>Gem ændringer
+    </button>
+</h1>
+
+<form method="post" id="gig-edit-form" data-original-status="@Model.OriginalStatus"
+      data-original-meeting-time="@Model.OriginalMeetingTime"
+      data-original-meeting-location="@Model.OriginalMeetingLocation"
+      data-original-start-time="@Model.OriginalStartTime"
+      data-original-end-time="@Model.OriginalEndTime">
+    @Html.AntiForgeryToken()
+    @await Html.PartialAsync("_GigForm", Model.Input)
+    <input type="hidden" name="sendNotification" id="sendNotification" value="false" />
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-tba-green">
+            <i class="bi bi-check-lg me-1"></i>Gem ændringer
+        </button>
+        <a href="/intranet/gig/@Model.GigId" class="btn btn-outline-secondary">Annuller</a>
+    </div>
+</form>
+
+<div class="modal fade" id="gig-notification-modal" tabindex="-1" aria-labelledby="gig-notification-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="gig-notification-title">Send e-mail om ændringer?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Luk"></button>
+            </div>
+            <div class="modal-body">
+                Skal tilmeldte medlemmer og tilknyttede assistenter have besked om ændringerne?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-send-notification="false">Nej, gem uden e-mail</button>
+                <button type="button" class="btn btn-tba-green" data-send-notification="true">Ja, send e-mail</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const form = document.getElementById('gig-edit-form');
+            const notification = document.getElementById('sendNotification');
+            const modal = new bootstrap.Modal(document.getElementById('gig-notification-modal'));
+            let confirmed = false;
+
+            form.addEventListener('submit', function (event) {
+                if (confirmed || !form.checkValidity()) return;
+
+                const current = function (name) {
+                    return form.elements.namedItem('Input.' + name).value;
+                };
+                const changed = current('Status') !== form.dataset.originalStatus ||
+                    current('MeetingTime') !== form.dataset.originalMeetingTime ||
+                    current('MeetingLocation') !== form.dataset.originalMeetingLocation ||
+                    current('StartTime') !== form.dataset.originalStartTime ||
+                    current('EndTime') !== form.dataset.originalEndTime;
+
+                if (changed) {
+                    event.preventDefault();
+                    modal.show();
+                }
+            });
+
+            document.querySelectorAll('#gig-notification-modal [data-send-notification]').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    notification.value = button.dataset.sendNotification;
+                    confirmed = true;
+                    form.requestSubmit();
+                });
+            });
+        });
+    </script>
+}

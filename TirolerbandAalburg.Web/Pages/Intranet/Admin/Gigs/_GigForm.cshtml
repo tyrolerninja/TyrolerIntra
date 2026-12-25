@@ -1,0 +1,207 @@
+@model TirolerbandAalburg.Web.Pages.Intranet.Admin.Gigs.CreateModel.GigFormModel
+@using TirolerbandAalburg.Data.Enums
+@using TirolerbandAalburg.Web.Helpers
+
+<!-- ── Tid og sted ──────────────────────────────── -->
+<div class="form-section">
+    <div class="form-section-title">Tid og sted</div>
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label class="form-label">Dato <span class="text-danger">*</span></label>
+            <input type="date" name="Input.Date" class="form-control"
+                   value="@Model.Date.ToString("yyyy-MM-dd")" required />
+            <span asp-validation-for="Date" class="text-danger small"></span>
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Mødetidspunkt</label>
+            <input type="time" name="Input.MeetingTime" class="form-control"
+                   value="@(Model.MeetingTime.HasValue ? Model.MeetingTime.Value.ToString("HH:mm") : "")" />
+        </div>
+        <div class="col-sm-8">
+            <label class="form-label">Mødested</label>
+            <input type="text" name="Input.MeetingLocation" class="form-control"
+                   value="@Model.MeetingLocation" placeholder="E.g. Rustenborg eller en adresse" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Load-in tidspunkt</label>
+            <input type="time" name="Input.LoadInTime" class="form-control"
+                   value="@(Model.LoadInTime.HasValue ? Model.LoadInTime.Value.ToString("HH:mm") : "")" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Lydprøve tidspunkt</label>
+            <input type="time" name="Input.SoundCheckTime" class="form-control"
+                   value="@(Model.SoundCheckTime.HasValue ? Model.SoundCheckTime.Value.ToString("HH:mm") : "")" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Starttidspunkt <span class="text-danger">*</span></label>
+            <input type="time" name="Input.StartTime" class="form-control"
+                   value="@Model.StartTime.ToString("HH:mm")" required />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Sluttidspunkt</label>
+            <input type="time" name="Input.EndTime" class="form-control"
+                   value="@(Model.EndTime.HasValue ? Model.EndTime.Value.ToString("HH:mm") : "")" />
+        </div>
+        <div class="col-sm-8">
+            <label class="form-label">Spillestedsnavn <span class="text-danger">*</span></label>
+            <input type="text" name="Input.VenueName" class="form-control"
+                   value="@Model.VenueName" placeholder="Navn på spillested" required />
+        </div>
+        <div class="col-12">
+            <label class="form-label">Adresse</label>
+            <input type="text" name="Input.VenueAddress" class="form-control"
+                   value="@Model.VenueAddress" placeholder="Gade, by, postnummer" />
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label">Arrangementstype <span class="text-danger">*</span></label>
+            <select name="Input.EventType" class="form-select" required>
+                @{ var activeTypes = EnumExtensions.GetActiveEventTypes().ToList();
+                    if (EnumExtensions.DisabledEventTypes.Contains(Model.EventType) && !activeTypes.Contains(Model.EventType))
+                    { activeTypes.Insert(0, Model.EventType); } }
+                @foreach (var et in activeTypes)
+                {
+                    if (et == Model.EventType)
+                    { <option value="@et" selected>@et.ToDisplayString()</option> }
+                    else
+                    { <option value="@et">@et.ToDisplayString()</option> }
+                }
+            </select>
+        </div>
+        <div class="col-sm-6">
+            <label class="form-label">Status</label>
+            <select name="Input.Status" class="form-select">
+                @foreach (var s in Enum.GetValues<GigStatus>())
+                {
+                    if (s == Model.Status)
+                    { <option value="@s" selected>@s.ToDisplayString()</option> }
+                    else
+                    { <option value="@s">@s.ToDisplayString()</option> }
+                }
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- ── Kontakt ──────────────────────────────────── -->
+<div class="form-section">
+    <div class="form-section-title">Kontaktperson</div>
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label class="form-label">Navn</label>
+            <input type="text" name="Input.ContactPerson" class="form-control"
+                   value="@Model.ContactPerson" placeholder="Kontaktpersonens navn" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">Telefon</label>
+            <input type="tel" name="Input.ContactPhone" class="form-control"
+                   value="@Model.ContactPhone" placeholder="+45 12 34 56 78" />
+        </div>
+        <div class="col-sm-4">
+            <label class="form-label">E-mail</label>
+            <input type="email" name="Input.ContactEmail" class="form-control"
+                   value="@Model.ContactEmail" placeholder="kontakt@example.dk" />
+        </div>
+    </div>
+</div>
+
+<!-- ── Betaling ─────────────────────────────────── -->
+<div class="form-section">
+    <div class="form-section-title">Betaling <span class="badge bg-warning text-dark ms-1">Kun admin</span></div>
+    <div class="row g-3">
+        <div class="col-sm-4">
+            <label class="form-label">Beløb (DKK)</label>
+            <div class="input-group">
+                <input type="number" name="Input.PaymentDKK" class="form-control"
+                       value="@Model.PaymentDKK" placeholder="0" step="0.01" min="0" />
+                <span class="input-group-text">kr.</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── Beskrivelse ──────────────────────────────── -->
+<div class="form-section">
+    <div class="form-section-title">Beskrivelse og noter</div>
+    <div class="row g-3">
+        <div class="col-12">
+            <label class="form-label">Offentlig beskrivelse</label>
+            <textarea name="Input.PublicDescription" class="form-control" rows="3"
+                      placeholder="Synlig på hjemmesiden...">@Model.PublicDescription</textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Interne noter <span class="badge bg-warning text-dark">Kun intranet</span></label>
+            <textarea name="Input.InternalNotes" class="form-control" rows="3"
+                      placeholder="Interne bemærkninger, kun synlig for bandmedlemmer...">@Model.InternalNotes</textarea>
+        </div>
+    </div>
+</div>
+
+<!-- ── Transport ──────────────────────────────────── -->
+<div class="form-section">
+    <div class="form-section-title">Transport</div>
+    <div class="row g-3 mb-3">
+        <div class="col-sm-6">
+            <label class="form-label">Transporttype</label>
+            <select name="Input.Transport" class="form-select">
+                <option value="">@(string.IsNullOrEmpty(Model.Transport) ? "Vælg transporttype" : "–")</option>
+                @foreach (var t in new[] { "Privat+Trailer", "Minibus+Trailer", "Sprinter" })
+                {
+                    if (t == Model.Transport)
+                    { <option value="@t" selected>@t</option> }
+                    else
+                    { <option value="@t">@t</option> }
+                }
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-12">
+            <label class="form-label fw-semibold">Kører</label>
+            @if (Model.AllMembers.Any())
+            {
+                <div class="row g-2">
+                    @foreach (var member in Model.AllMembers)
+                    {
+                        var isDriver = Model.DriverIds.Contains(member.Id);
+                        <div class="col-sm-6 col-md-4">
+                            <div class="form-check border rounded px-3 py-2 @(isDriver ? "bg-light" : "")">
+                                <input class="form-check-input" type="checkbox"
+                                       name="Input.DriverIds" value="@member.Id"
+                                       id="driver_@member.Id"
+                                       @(isDriver ? "checked" : "") />
+                                <label class="form-check-label" for="driver_@member.Id">
+                                    <strong>@member.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(member.Instrument))
+                                    {
+                                        <span class="text-muted small d-block">@member.Instrument</span>
+                                    }
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <p class="text-muted small mb-0">Ingen medlemmer tilgængelige.</p>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-sm-6">
+            <label class="form-label fw-semibold">Rengøring <span class="badge bg-info text-dark">Kun Sprinter</span></label>
+            <select name="Input.CleanerId" class="form-select">
+                <option value="">Vælg rengøringsansvarlig</option>
+                @foreach (var member in Model.AllMembers)
+                {
+                    if (member.Id == Model.CleanerId)
+                    { <option value="@member.Id" selected>@member.Name</option> }
+                    else
+                    { <option value="@member.Id">@member.Name</option> }
+                }
+            </select>
+        </div>
+    </div>
+</div>

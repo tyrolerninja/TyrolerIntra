@@ -1,0 +1,394 @@
+@page "/intranet/gig/{id:int}"
+@model TirolerbandAalburg.Web.Pages.Intranet.GigModel
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Gig.VenueName;
+    var da = new CultureInfo("da-DK");
+    var gig = Model.Gig;
+    var deadlinePassed = gig.RsvpDeadline.HasValue && DateOnly.FromDateTime(DateTime.UtcNow) > gig.RsvpDeadline.Value;
+    var myRsvp = gig.GigMembers.FirstOrDefault(gm => gm.UserId == Model.CurrentUserId);
+    var accepted = Model.RsvpSummary.Accepted;
+    var declined = Model.RsvpSummary.Declined;
+    var pending = Model.RsvpSummary.Pending;}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mt-3 mb-1">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/intranet/">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="/intranet/kalender">Kalender</a></li>
+        <li class="breadcrumb-item active">@gig.VenueName</li>
+    </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1 text-green">@gig.VenueName</h1>
+        <div class="text-muted">
+            @gig.Date.ToString("dddd 'd.' d. MMMM yyyy", da)
+        </div>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <span class="badge fs-6 @gig.Status.ToBadgeClass()">@gig.Status.ToDisplayString()</span>
+        @if (Model.IsAdmin)
+        {
+            <a href="/intranet/admin/gigs/@gig.Id/copy" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-copy me-1"></i>Kopiér
+            </a>
+            <a href="/intranet/admin/gigs/@gig.Id/edit" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i>Rediger
+            </a>
+        }
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     GIG DETAILS
+═══════════════════════════════════════════════ -->
+<div class="form-section">
+    <div class="form-section-title">Detaljer</div>
+    <div class="detail-grid">
+        <div class="detail-item">
+            <label>Mødetidspunkt</label>
+            <span>@(gig.MeetingTime.HasValue ? "kl. " + gig.MeetingTime.Value.ToString("HH:mm") : "–")</span>
+        </div>
+        <div class="detail-item">
+            <label>Mødested</label>
+            <span>@(gig.MeetingLocation ?? "–")</span>
+        </div>
+        <div class="detail-item">
+            <label>Load-in tidspunkt</label>
+            <span>@(gig.LoadInTime.HasValue ? "kl. " + gig.LoadInTime.Value.ToString("HH:mm") : "–")</span>
+        </div>
+        <div class="detail-item">
+            <label>Lydprøve tidspunkt</label>
+            <span>@(gig.SoundCheckTime.HasValue ? "kl. " + gig.SoundCheckTime.Value.ToString("HH:mm") : "–")</span>
+        </div>
+        <div class="detail-item">
+            <label>Spilletid</label>
+            <span>kl. @gig.StartTime.ToString("HH:mm")@if (gig.EndTime.HasValue) { @(" – ") @gig.EndTime.Value.ToString("HH:mm") }</span>
+        </div>
+        <div class="detail-item">
+            <label>Adresse</label>
+            <span>@(gig.VenueAddress ?? "–")</span>
+        </div>
+        <div class="detail-item">
+            <label>Arrangementstype</label>
+            <span>@gig.EventType.ToDisplayString()</span>
+        </div>
+        @if (Model.IsAdmin)
+        {
+            <div class="detail-item">
+                <label>Kontaktperson</label>
+                <span>@(gig.ContactPerson ?? "–")</span>
+            </div>
+            <div class="detail-item">
+                <label>Telefon</label>
+                <span>
+                    @if (!string.IsNullOrWhiteSpace(gig.ContactPhone))
+                    { <a href="tel:@gig.ContactPhone">@gig.ContactPhone</a> }
+                    else { @("–") }
+                </span>
+            </div>
+            <div class="detail-item">
+                <label>E-mail</label>
+                <span>
+                    @if (!string.IsNullOrWhiteSpace(gig.ContactEmail))
+                    { <a href="mailto:@gig.ContactEmail">@gig.ContactEmail</a> }
+                    else { @("–") }
+                </span>
+            </div>
+        }
+        @if (Model.IsAdmin)
+        {
+            <div class="detail-item">
+                <label>Betaling</label>
+                <span class="payment-admin-only">
+                    @(gig.PaymentDKK.HasValue ? gig.PaymentDKK.Value.ToString("N0", da) + " kr." : "–")
+                </span>
+            </div>
+        }
+        <div class="detail-item">
+            <label>Svarfrist</label>
+            <span class="@(deadlinePassed ? "text-danger" : "")">
+                @(gig.RsvpDeadline.HasValue
+                    ? gig.RsvpDeadline.Value.ToString("d. MMM yyyy", da) + " kl. 23:59"
+                    : "–")
+                @if (deadlinePassed) { <span class="badge bg-danger ms-1">Overskredet</span> }
+            </span>
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(gig.PublicDescription))
+    {
+        <div class="mt-3">
+            <label class="detail-item"><label>Offentlig beskrivelse</label></label>
+            <p class="mb-0">@gig.PublicDescription</p>
+        </div>
+    }
+    @if (!string.IsNullOrWhiteSpace(gig.InternalNotes))
+    {
+        <div class="alert alert-warning py-2 mt-3 mb-0 small">
+            <i class="bi bi-sticky me-1"></i><strong>Interne noter:</strong> @gig.InternalNotes
+        </div>
+    }
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     RSVP
+═══════════════════════════════════════════════ -->
+<div class="form-section">
+    <div class="form-section-title">
+        Tilmeldinger
+        @if (Model.AllActiveMembers.Any())
+        {
+            <span class="ms-2 fw-normal text-muted small">
+                (Accepteret: @accepted · Mangler svar: @pending · Afvist: @declined)
+            </span>
+        }
+    </div>
+
+    @if (!Model.AllActiveMembers.Any())
+    {
+        <p class="text-muted small">Ingen aktive medlemmer.</p>
+    }
+    else
+    {
+        <!-- RSVP summary row -->
+        <div class="rsvp-summary mb-3">
+            <span class="rsvp-summary-item text-success"><i class="bi bi-check-circle-fill"></i> @accepted</span>
+            <span class="rsvp-summary-item text-warning"><i class="bi bi-question-circle-fill"></i> @pending</span>
+            <span class="rsvp-summary-item text-danger"><i class="bi bi-x-circle-fill"></i> @declined</span>
+        </div>
+
+        <!-- Member list -->
+        @foreach (var member in Model.AllActiveMembers)
+        {
+            var gm = gig.GigMembers.FirstOrDefault(rsvp => rsvp.UserId == member.Id);
+            var status = gm?.RsvpStatus ?? RsvpStatus.NoResponse;
+            <div class="member-rsvp-row">
+                <i class="bi @status.ToRsvpIcon()"></i>
+                <span class="member-name">@member.Name</span>
+
+                @if (Model.IsAdmin)
+                {
+                    <!-- Admin override dropdown -->
+                    <form method="post" asp-page-handler="AdminRsvp" class="ms-auto d-flex gap-1">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@gig.Id" />
+                        <input type="hidden" name="userId" value="@member.Id" />
+                        <select name="status" class="form-select form-select-sm" style="width:auto;" onchange="this.form.submit()">
+                            @foreach (var s in Enum.GetValues<RsvpStatus>())
+                            {
+                                if (s == status)
+                                { <option value="@s" selected>@s.ToDisplayString()</option> }
+                                else
+                                { <option value="@s">@s.ToDisplayString()</option> }
+                            }
+                        </select>
+                    </form>
+                }
+            </div>
+        }
+    }
+
+    <!-- Member's own RSVP buttons -->
+    <div class="d-flex align-items-center gap-2 flex-wrap mt-3 pt-3 border-top">
+        @if (!deadlinePassed)
+        {
+            <span class="text-muted small me-1">Dit svar:</span>
+            <form method="post" asp-page-handler="Rsvp" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@gig.Id" />
+                <input type="hidden" name="status" value="Accepted" />
+                <button type="submit" class="btn btn-sm btn-rsvp-accept @(myRsvp != null && myRsvp.RsvpStatus == RsvpStatus.Accepted ? "active" : "")">
+                    <i class="bi bi-check-lg me-1"></i>Accepteret
+                </button>
+            </form>
+            <form method="post" asp-page-handler="Rsvp" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@gig.Id" />
+                <input type="hidden" name="status" value="Declined" />
+                <button type="submit" class="btn btn-sm btn-rsvp-decline @(myRsvp != null && myRsvp.RsvpStatus == RsvpStatus.Declined ? "active" : "")">
+                    <i class="bi bi-x-lg me-1"></i>Afvist
+                </button>
+            </form>
+        }
+        else
+        {
+            <span class="badge bg-secondary">
+                <i class="bi bi-lock me-1"></i>Fristen er overskredet
+                @(myRsvp != null ? " – dit svar: " + myRsvp.RsvpStatus.ToDisplayString() : "")
+            </span>
+        }
+    </div>
+</div>
+
+<!-- Assistants section -->
+<div class="form-section">
+    <div class="form-section-title">Assistenter</div>
+    @if (!gig.GigAssistants.Any())
+    {
+        <p class="text-muted small mb-0">Ingen assistenter tilknyttet.</p>
+    }
+    else
+    {
+        @foreach (var ga in gig.GigAssistants)
+        {
+            <span class="badge bg-light text-dark border me-1 mb-1 p-2">
+                <i class="bi bi-person-plus me-1"></i>@ga.Assistant.Name
+                @if (!string.IsNullOrWhiteSpace(ga.Assistant.Instrument))
+                { <span class="text-muted ms-1">· @ga.Assistant.Instrument</span> }
+                @if (!string.IsNullOrWhiteSpace(ga.Assistant.Phone))
+                { <span class="text-muted ms-1">· @ga.Assistant.Phone</span> }
+            </span>
+        }
+    }
+</div>
+
+<!-- Transport section -->
+<div class="form-section">
+    <div class="form-section-title">Transport</div>
+    <div class="detail-grid">
+        @if (!string.IsNullOrWhiteSpace(gig.Transport))
+        {
+            <div class="detail-item">
+                <label>Transporttype</label>
+                <span>@gig.Transport</span>
+            </div>
+        }
+        @if (gig.GigDrivers.Any())
+        {
+            <div class="detail-item">
+                <label>Kører</label>
+                <span>@string.Join(", ", gig.GigDrivers.OrderBy(gd => gd.User.Name).Select(gd => gd.User.Name))</span>
+            </div>
+        }
+        @if (gig.CleanerId.HasValue && gig.Cleaner != null)
+        {
+            <div class="detail-item">
+                <label>Rengøring <span class="badge bg-info text-dark">Kun Sprinter</span></label>
+                <span>@gig.Cleaner.Name</span>
+            </div>
+        }
+    </div>
+    @if (string.IsNullOrWhiteSpace(gig.Transport) && !gig.GigDrivers.Any() && !gig.CleanerId.HasValue)
+    {
+        <p class="text-muted small mb-0">Ingen transportinformation.</p>
+    }
+</div>
+
+@if (Model.IsAdmin)
+{
+    <!-- ═══════════════════════════════════════════════
+         ADMIN: STATUS
+    ═══════════════════════════════════════════════ -->
+    <div class="form-section">
+        <div class="form-section-title">Skift status</div>
+        <form method="post" asp-page-handler="Status" id="gig-status-form" class="d-flex align-items-center gap-2 flex-wrap">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@gig.Id" />
+            <select name="status" class="form-select" style="width:auto;">
+                @foreach (var s in Enum.GetValues<GigStatus>())
+                {
+                    if (s == gig.Status)
+                    { <option value="@s" selected>@s.ToDisplayString()</option> }
+                    else
+                    { <option value="@s">@s.ToDisplayString()</option> }
+                }
+            </select>
+            <button type="submit" class="btn btn-tba-green btn-sm">Gem status</button>
+            <label class="form-check-label d-flex align-items-center gap-2">
+                <input class="form-check-input mt-0" type="checkbox" name="sendNotification" value="true" checked />
+                Send e-mail ved statusændring
+            </label>
+        </form>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         ADMIN: RSVP FRIST
+    ═══════════════════════════════════════════════ -->
+    <div class="form-section">
+        <div class="form-section-title">Svarfrist</div>
+        <form method="post" asp-page-handler="Deadline" class="d-flex align-items-end gap-2 flex-wrap">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@gig.Id" />
+            <div>
+                <label class="form-label">Fristdato</label>
+                <input type="date" name="rsvpDeadline" class="form-control"
+                       value="@(gig.RsvpDeadline.HasValue ? gig.RsvpDeadline.Value.ToString("yyyy-MM-dd") : "")" />
+                <div class="form-text">Fristen gælder til slutningen af dagen.</div>
+            </div>
+            <button type="submit" class="btn btn-tba-green btn-sm">Gem frist</button>
+        </form>
+        <div class="mt-2">
+            <form method="post" asp-page-handler="Reminders" class="d-inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@gig.Id" />
+                <button type="submit" class="btn btn-outline-warning btn-sm"
+                        title="Send påmindelses-e-mail til alle medlemmer uden svar">
+                    <i class="bi bi-envelope me-1"></i>Send påmindelser
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         ADMIN: ASSISTANT ASSIGNMENT
+    ═══════════════════════════════════════════════ -->
+    <div class="form-section">
+        <div class="form-section-title">
+            Tilknyt assistenter
+            <a href="/intranet/admin/assistenter" class="btn btn-link btn-sm p-0 ms-2">Administrer assistenter</a>
+        </div>
+        <form method="post" asp-page-handler="Assistants">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@gig.Id" />
+
+            @if (!Model.AllAssistants.Any())
+            {
+                <p class="text-muted small">Ingen assistenter oprettet endnu.
+                    <a href="/intranet/admin/assistenter">Opret assistenter her.</a>
+                </p>
+            }
+            else
+            {
+                <div class="row g-2 mb-3">
+                    @foreach (var asst in Model.AllAssistants)
+                    {
+                        var isAssigned = gig.GigAssistants.Any(ga => ga.AssistantId == asst.Id);
+                        <div class="col-sm-6 col-md-4">
+                            <div class="form-check border rounded px-3 py-2 @(isAssigned ? "bg-light" : "")">
+                                <input class="form-check-input" type="checkbox"
+                                       name="assistantIds" value="@asst.Id"
+                                       id="asst_@asst.Id"
+                                       @(isAssigned ? "checked" : "") />
+                                <label class="form-check-label" for="asst_@asst.Id">
+                                    <strong>@asst.Name</strong>
+                                    @if (!string.IsNullOrWhiteSpace(asst.Instrument))
+                                    {
+                                        <span class="text-muted small d-block">@asst.Instrument</span>
+                                    }
+                                </label>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <button type="submit" class="btn btn-tba-green btn-sm">Gem assistenter</button>
+            }
+        </form>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+         ADMIN: DELETE GIG
+    ═══════════════════════════════════════════════ -->
+    <div class="form-section border-danger">
+        <div class="form-section-title text-danger">Farezone</div>
+        <form method="post" asp-page-handler="Delete"
+               onsubmit="return confirm('Er du sikker på, at du vil slette dette arrangement? Dette kan ikke fortrydes.');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@gig.Id" />
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-trash me-1"></i>Slet arrangement
+            </button>
+        </form>
+    </div>
+}
