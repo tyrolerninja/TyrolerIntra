@@ -63,6 +63,9 @@ builder.Services.AddScoped<GigService>();
 // Email uses the SMTP server configured for the current environment.
 builder.Services.AddScoped<IEmailService, SmtpEmailService>();
 
+builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<PasswordResetCooldown>();
+
 // ── Razor Pages ───────────────────────────────────────────────────────────────
 builder.Services.AddRazorPages(options =>
 {

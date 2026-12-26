@@ -19,17 +19,20 @@ public class AuthService
     private readonly IEmailService _email;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly ILogger<AuthService> _logger;
+    private readonly PasswordResetCooldown _resetCooldown;
 
     public AuthService(
         AppDbContext db,
         IEmailService email,
         IHttpContextAccessor httpContextAccessor,
-        ILogger<AuthService> logger)
+        ILogger<AuthService> logger,
+        PasswordResetCooldown resetCooldown)
     {
         _db = db;
         _email = email;
         _httpContextAccessor = httpContextAccessor;
         _logger = logger;
+        _resetCooldown = resetCooldown;
     }
 
     public enum LoginResult
@@ -126,6 +129,8 @@ public class AuthService
 
         // Always return generic message — don't reveal if email exists
         if (user == null) return;
+
+        if (!_resetCooldown.TryAcquire(user.Email)) return;
 
         // Invalidate previous unused tokens for this user
         var existingTokens = await _db.PasswordResetTokens
