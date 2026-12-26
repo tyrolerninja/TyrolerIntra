@@ -18,7 +18,6 @@ public class LoginModel : PageModel
     public LoginInputModel Input { get; set; } = new();
 
     public string? ErrorMessage { get; set; }
-    public bool IsLocked { get; set; }
 
     public IActionResult OnGet(string? returnUrl = null)
     {
@@ -36,26 +35,13 @@ public class LoginModel : PageModel
 
         var (result, user) = await _auth.LoginAsync(Input.Email, Input.Password);
 
-        switch (result)
+        if (result == AuthService.LoginResult.Success)
         {
-            case AuthService.LoginResult.Success:
-                await _auth.SignInAsync(user!);
-                return Redirect(returnUrl ?? "/intranet/");
-
-            case AuthService.LoginResult.AccountLocked:
-                IsLocked = true;
-                ErrorMessage = "Din konto er midlertidigt låst. Prøv igen om 15 minutter.";
-                break;
-
-            case AuthService.LoginResult.AccountInactive:
-                ErrorMessage = "Din konto er deaktiveret. Kontakt en administrator.";
-                break;
-
-            default:
-                ErrorMessage = "Forkert e-mail eller adgangskode.";
-                break;
+            await _auth.SignInAsync(user!);
+            return Redirect(returnUrl ?? "/intranet/");
         }
 
+        ErrorMessage = "Kunne ikke logge ind. Kontrollér dine oplysninger, eller kontakt en administrator.";
         return Page();
     }
 
