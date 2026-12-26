@@ -16,3 +16,7 @@ TirolerbandAalburg.Web/appsettings.Production.json
 .idea/
 *.swp
 *.swo
+
+## AI
+.opencode/
+reports/

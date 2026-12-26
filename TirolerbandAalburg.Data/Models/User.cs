@@ -8,6 +8,7 @@ public class User
     public string Name { get; set; } = string.Empty;
     public string Email { get; set; } = string.Empty;
     public string PasswordHash { get; set; } = string.Empty;
+    public string SessionVersion { get; set; } = Guid.NewGuid().ToString("N");
     public UserRole Role { get; set; } = UserRole.Member;
     public string? Instrument { get; set; }
     public bool IsActive { get; set; } = true;

@@ -74,6 +74,10 @@ public class AppDbContext : DbContext
             .HasIndex(u => u.Email)
             .IsUnique();
 
+        modelBuilder.Entity<User>()
+            .Property(u => u.SessionVersion)
+            .HasMaxLength(32);
+
         // PasswordResetToken unique index on Token
         modelBuilder.Entity<PasswordResetToken>()
             .HasIndex(t => t.Token)

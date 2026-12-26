@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
+using System.Security.Claims;
 using Microsoft.EntityFrameworkCore;
 using TirolerbandAalburg.Data;
 using TirolerbandAalburg.Web.Services;
@@ -26,6 +28,26 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         // Session cookie — expires when browser closes
         options.ExpireTimeSpan = TimeSpan.FromHours(12);
         options.SlidingExpiration = false;
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var userIdClaim = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            var sessionVersion = context.Principal?.FindFirstValue(AuthService.SessionVersionClaim);
+            if (!int.TryParse(userIdClaim, out var userId) || string.IsNullOrEmpty(sessionVersion))
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+                return;
+            }
+
+            var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+            var valid = await db.Users.AsNoTracking().AnyAsync(user =>
+                user.Id == userId && user.IsActive && user.SessionVersion == sessionVersion);
+            if (!valid)
+            {
+                context.RejectPrincipal();
+                await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            }
+        };
     });
 
 builder.Services.AddAuthorization(options =>

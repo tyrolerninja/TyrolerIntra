@@ -10,6 +10,7 @@ namespace TirolerbandAalburg.Web.Services;
 
 public class AuthService
 {
+    public const string SessionVersionClaim = "session_version";
     private const int MaxFailedAttempts = 5;
     private static readonly TimeSpan LockoutDuration = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan ResetTokenExpiry = TimeSpan.FromHours(1);
@@ -94,7 +95,8 @@ public class AuthService
             new(ClaimTypes.NameIdentifier, user.Id.ToString()),
             new(ClaimTypes.Name, user.Name),
             new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role.ToString())
+            new(ClaimTypes.Role, user.Role.ToString()),
+            new(SessionVersionClaim, user.SessionVersion)
         };
 
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
@@ -156,6 +158,7 @@ public class AuthService
         if (resetToken == null) return false;
 
         resetToken.User.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword, workFactor: 12);
+        resetToken.User.SessionVersion = Guid.NewGuid().ToString("N");
         resetToken.User.UpdatedAt = DateTime.UtcNow;
         resetToken.UsedAt = DateTime.UtcNow;
 
@@ -169,6 +172,7 @@ public class AuthService
             ?? throw new InvalidOperationException($"User {userId} not found.");
 
         user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(newPassword, workFactor: 12);
+        user.SessionVersion = Guid.NewGuid().ToString("N");
         user.UpdatedAt = DateTime.UtcNow;
         await _db.SaveChangesAsync();
     }
