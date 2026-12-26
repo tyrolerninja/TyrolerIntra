@@ -38,7 +38,7 @@ public class LoginModel : PageModel
         if (result == AuthService.LoginResult.Success)
         {
             await _auth.SignInAsync(user!);
-            return Redirect(returnUrl ?? "/intranet/");
+            return LocalRedirect(Url.IsLocalUrl(returnUrl) ? returnUrl : "/intranet/");
         }
 
         ErrorMessage = "Kunne ikke logge ind. Kontrollér dine oplysninger, eller kontakt en administrator.";
