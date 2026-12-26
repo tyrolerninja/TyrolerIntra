@@ -72,7 +72,16 @@
                                         @if (gig.GigDrivers.Any())
                                         {
                                             <span class="badge bg-info text-dark" style="font-size:0.75rem;" title="Kører">
-                                                @Html.Raw(string.Join(", ", gig.GigDrivers.OrderBy(gd => gd.User.Name).Select(gd => $"<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' style='margin-right:4px' fill='none' stroke='currentColor' stroke-width='2' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10'/><circle cx='12' cy='12' r='3' fill='currentColor' stroke='none'/><line x1='12' y1='9' x2='12' y2='2'/><line x1='9.5' y1='14' x2='5' y2='18'/><line x1='14.5' y1='14' x2='19' y2='18'/></svg>{gd.User.Name}")))
+                                                @{ var firstDriver = true; }
+                                                @foreach (var driver in gig.GigDrivers.OrderBy(gd => gd.User.Name))
+                                                {
+                                                    if (!firstDriver)
+                                                    {
+                                                        <text>, </text>
+                                                    }
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" style="margin-right:4px" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/><line x1="12" y1="9" x2="12" y2="2"/><line x1="9.5" y1="14" x2="5" y2="18"/><line x1="14.5" y1="14" x2="19" y2="18"/></svg>@driver.User.Name
+                                                    firstDriver = false;
+                                                }
                                             </span>
                                         }
                                         @if (gig.CleanerId.HasValue && gig.Cleaner != null)
